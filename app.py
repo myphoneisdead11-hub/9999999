@@ -849,7 +849,7 @@ async def handle_message(msg: dict):
             return await send_msg(
                 chat_id,
                 "╔══════════════════════╗\n"
-                "║      <b>⚡  FAIZAN BHAI OFC  ⚡             </b>║\n"
+                "║    <b>⚡  FAIZAN BHAI OFC  ⚡              </b>║\n"
                 "╚══════════════════════╝\n"
                 f"{badge}"
                 f"👋 Welcome, <b>{name}</b>! (ID: <code>{user_id}</code>)\n"

@@ -18,7 +18,7 @@ BOT_TOKEN    = os.getenv("BOT_TOKEN", "9006976537:AAFakNDWWY_Ebugk5KotJuoIyGK9Om
 ENV_OWNER_ID = os.getenv("OWNER_ID", "8063296289").strip()
 
 DEFAULT_API_URL = os.getenv("API_BASE_URL", "https://kr-ffi-like.vercel.app").rstrip("/")
-DEFAULT_API_KEY = os.getenv("API_KEY", "FAIZAN_VIP_KEY")
+DEFAULT_API_KEY = os.getenv("API_KEY", "KANHAIYA_VIP_KEY")
 CRON_SECRET     = os.getenv("CRON_SECRET", "📥").strip()
 
 # Upstash Redis (Permanent storage: Owner, Users, Settings, Auto-Like, Accounts, Stats)
@@ -233,7 +233,7 @@ async def is_owner(user_id: int) -> bool:
 async def get_settings() -> dict:
     defaults = {
         "api_url": DEFAULT_API_URL,
-        "api_key": FAIZAN -VIP-KEY,
+        "api_key": DEFAULT_API_KEY,
         "maintenance": False,
         "force_channel": "",
     }
@@ -848,9 +848,9 @@ async def handle_message(msg: dict):
             storage_tag = "Upstash Redis ✅" if has_redis() else "Temp Memory ⚠️"
             return await send_msg(
                 chat_id,
-                "╔══════════════════════════╗
-                "║  <b>⚡ FAIZAN BHAI OFC ⚡
-                "╚══════════════════════════╝
+                "╔════════════════════════╗\n"
+                "║  <b>⚡ FAIZAN BHAI OFC ⚡</b>  ║\n"
+                "╚════════════════════════╝\n"
                 f"{badge}"
                 f"👋 Welcome, <b>{name}</b>! (ID: <code>{user_id}</code>)\n"
                 f"🗄 <b>Storage:</b> <code>{storage_tag}</code> | 📁 <b>accounts.json:</b> <code>{len(load_repo_accounts())}</code>\n\n"

@@ -10,7 +10,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 # ============================================================
-#  CONFIGURATION — Vercel Environment Variables me set karein
+#  CONFIGURATION — Vercel Environment Variables me set Karein
 # ============================================================
 BOT_TOKEN    = os.getenv("BOT_TOKEN", "9006976537:AAFakNDWWY_Ebugk5KotJuoIyGK9Om9IMYA")
 # Optional: Agar OWNER_ID yahan na dalein, to jo sabse pehle /start karega
@@ -140,9 +140,9 @@ def load_repo_accounts(region: Optional[str] = None) -> list:
     return ordered
 
 logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger("KanhaiyaProLikeBot")
+logger = logging.getLogger("Faizanprolinkebot")
 
-app = FastAPI(title="KANHAIYA PRO LIKE BOT (Vercel Webhook + Auto-Like + Admin)", version="2.0.0")
+app = FastAPI(title="FAIZANPRO LIKE BOT (Vercel Webhook + Auto-Like + Admin)", version="2.0.0")
 
 # ============================================================
 #  STORAGE LAYER (Upstash Redis + /tmp fallback)
@@ -849,7 +849,7 @@ async def handle_message(msg: dict):
             return await send_msg(
                 chat_id,
                 "╔══════════════════════════╗\n"
-                "║  <b>⚡ KANHAIYA PRO BOT ⚡</b>  ║\n"
+                "║  <b>⚡ FAIZAN BHAI OFC ⚡</b>  ║\n"
                 "╚══════════════════════════╝\n"
                 f"{badge}"
                 f"👋 Welcome, <b>{name}</b>! (ID: <code>{user_id}</code>)\n"
@@ -1224,7 +1224,7 @@ async def handle_callback(cb: dict):
         return await edit_msg(
             chat_id, message_id,
             "╔══════════════════════════╗\n"
-            "║  <b>⚡ KANHAIYA PRO BOT ⚡</b>  ║\n"
+            "║  <b>⚡ FAIZAN BHAI OFC </b>  ║\n"
             "╚══════════════════════════╝\n"
             f"🗄 <b>Storage:</b> <code>{storage_tag}</code>\n\nनीचे बटन से शुरू करें 👇",
             kb_main(owner_flag),

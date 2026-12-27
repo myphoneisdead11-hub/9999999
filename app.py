@@ -848,9 +848,9 @@ async def handle_message(msg: dict):
             storage_tag = "Upstash Redis ✅" if has_redis() else "Temp Memory ⚠️"
             return await send_msg(
                 chat_id,
-                "╔════════════════════════╗\n"
-                "║  <b>⚡ FAIZAN BHAI OFC ⚡</b>  ║\n"
-                "╚════════════════════════╝\n"
+                "╔══════════════════════╗\n"
+                "║  <b>⚡ FAIZAN BHAI OFC ⚡</b ║\n"
+                "╚══════════════════════╝\n"
                 f"{badge}"
                 f"👋 Welcome, <b>{name}</b>! (ID: <code>{user_id}</code>)\n"
                 f"🗄 <b>Storage:</b> <code>{storage_tag}</code> | 📁 <b>accounts.json:</b> <code>{len(load_repo_accounts())}</code>\n\n"

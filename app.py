@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse
 # ============================================================
 #  CONFIGURATION — Vercel Environment Variables me set Karein
 # ============================================================
-BOT_TOKEN    = os.getenv("BOT_TOKEN", "9006976537:AAFakNDWWY_Ebugk5KotJuoIyGK9Om9IMYA")
+BOT_TOKEN    = os.getenv("9006976537:AAFakNDWWY_Ebugk5KotJuoIyGK9Om9IMYA", "").strip()
 # Optional: Agar OWNER_ID yahan na dalein, to jo sabse pehle /start karega
 # woh automatically Bot ka OWNER / ADMIN ban kar Redis me save ho jayega!
 ENV_OWNER_ID = os.getenv("OWNER_ID", "8063296289").strip()
@@ -22,7 +22,7 @@ DEFAULT_API_KEY = os.getenv("API_KEY", "KANHAIYA_VIP_KEY")
 CRON_SECRET     = os.getenv("CRON_SECRET", "📥").strip()
 
 # Upstash Redis (Permanent storage: Owner, Users, Settings, Auto-Like, Accounts, Stats)
-UPSTASH_URL   = os.getenv("UPSTASH_REDIS_REST_URL", "https://sweet-fawn-263256.upstash.io").rstrip("/")
+UPSTASH_URL   = os.getenv("UPSTASH_REDIS_REST_URL", "https://sweet-fawn-263256.upstash.io")
 UPSTASH_TOKEN = os.getenv("UPSTASH_REDIS_REST_TOKEN", "gQAAAAAABARYAAIgcDE2ZGRhODgxOGI0NzE0NDk3YjI0MmViZDllNzVjYmM1NA")
 
 TG_API = f"https://api.telegram.org/bot{BOT_TOKEN}"
@@ -813,12 +813,12 @@ async def handle_message(msg: dict):
 
     # 3. Ban check
     if not owner_flag and await is_banned(user_id):
-        return await send_msg(chat_id, "⛔ आपको Admin द्वारा ब्लॉक किया गया है।")
+        return await send_msg(chat_id, "⛔ Aapko Admin ne block kar diya hai.")
 
     # 4. Maintenance mode check
     st = await get_settings()
     if not owner_flag and st.get("maintenance"):
-        return await send_msg(chat_id, "🛠 <b>Bot Maintenance Mode में है।</b>\nकृपया थोड़ी देर बाद कोशिश करें।")
+        return await send_msg(chat_id, "🛠 <b>Bot Maintenance Mode mein hai.</b>\nPlease thodi der baad try karein.")
 
     # 5. Force Join check
     if not owner_flag:
@@ -829,7 +829,7 @@ async def handle_message(msg: dict):
                 [{"text": f"📢 Join {ch}", "url": ch_link}],
                 [{"text": "✅ I Joined", "callback_data": "btn_menu"}],
             ]}
-            return await send_msg(chat_id, f"🔒 बॉट इस्तेमाल करने के लिए पहले हमारा चैनल <b>{ch}</b> जॉइन करें।", kb)
+            return await send_msg(chat_id, f"🔒 Bot use karne ke liye pehle hamara channel <b>{ch}</b> join karein.", kb)
 
     # --- Commands ---
     if text.startswith("/"):
@@ -839,12 +839,12 @@ async def handle_message(msg: dict):
 
         if cmd == "/cancel":
             await set_awaiting(user_id, None)
-            return await send_msg(chat_id, "❌ रद्द किया गया।", kb_main(owner_flag))
+            return await send_msg(chat_id, "❌ Cancel kar diya gaya.", kb_main(owner_flag))
 
         await set_awaiting(user_id, None)
 
         if cmd == "/start":
-            badge = "👑 <b>You are now the OWNER / ADMIN!</b>\n<i>(आपने सबसे पहले /start किया, इसलिए आपका ID Admin के रूप में सेव हो गया है।)</i>\n\n" if became_owner else ""
+            badge = "👑 <b>You are now the OWNER / ADMIN!</b>\n<i>(Aapne sabse pehle /start kiya, isliye aapki ID Admin ke roop mein save ho gayi hai.)</i>\n\n" if became_owner else ""
             storage_tag = "Upstash Redis ✅" if has_redis() else "Temp Memory ⚠️"
             return await send_msg(
                 chat_id,
@@ -855,31 +855,31 @@ async def handle_message(msg: dict):
                 f"👋 Welcome, <b>{name}</b>! (ID: <code>{user_id}</code>)\n"
                 f"🗄 <b>Storage:</b> <code>{storage_tag}</code> | 📁 <b>accounts.json:</b> <code>{len(load_repo_accounts())}</code>\n\n"
                 "<b>Features:</b>\n"
-                "• /like — एक अकाउंट से सिंगल लाइक भेजें\n"
-                "• /bulk — एक साथ 30 अकाउंट से बल्क लाइक\n"
-                "• /autolike — रोज़ का ऑटो-लाइक सेट करें\n"
-                "• /save — अपने गेस्ट अकाउंट Redis में सेव करें\n"
-                "• /accounts — सेव अकाउंट देखें | /stats — स्टैट्स\n"
-                "• /setkey — अपनी नई API Key सेट करें (कोड एडिट किए बिना)\n"
-                + ("• /admin — 👑 पूरा एडमिन कंट्रोल पैनल\n" if owner_flag else "")
-                + "\nनीचे बटन से शुरू करें 👇",
+                "• /like — Ek account se Single Like bhejein\n"
+                "• /bulk — Ek saath 30 accounts se Bulk Like\n"
+                "• /autolike — Daily Auto-Like set karein\n"
+                "• /save — Apne guest accounts Redis mein save karein\n"
+                "• /accounts — Saved accounts dekhein | /stats — Stats\n"
+                "• /setkey — Apni new API Key set karein (code edit kiye bina)\n"
+                + ("• /admin — 👑 Full Admin Control Panel\n" if owner_flag else "")
+                + "\nNeeche diye gaye button se start karein 👇",
                 kb_main(owner_flag),
             )
 
         if cmd == "/admin":
             if not owner_flag:
-                return await send_msg(chat_id, "⛔ यह कमांड केवल Admin के लिए है।")
+                return await send_msg(chat_id, "⛔ Yeh command sirf Admin ke liye hai.")
             return await _send_admin_panel(chat_id)
 
         if cmd == "/help":
             return await send_msg(
                 chat_id,
-                "ℹ️ <b>प्रोफेशनल लाइक बॉट गाइड</b>\n"
+                "ℹ️ <b>Professional Like Bot Guide</b>\n"
                 "────────────────────────\n"
                 "<b>1) Single Like:</b> <code>/like GUEST_UID PASS TARGET_UID</code>\n"
-                "<b>2) Bulk Like:</b> <code>/bulk</code> भेजें (पहली लाइन TARGET_UID, नीचे UID:PASS)\n"
-                "<b>3) Save & Reuse:</b> <code>/save</code> में अकाउंट सेव करें → फिर <code>/bulk TARGET_UID</code>\n"
-                "<b>4) Auto-Like:</b> <code>/autolike TARGET_UID [AUTO|IND|BD|BR]</code> सेट करें — बॉट रोज़ सेव किए गए अकाउंट से ऑटो-लाइक भेज देगा!",
+                "<b>2) Bulk Like:</b> <code>/bulk</code> bhejein (first line TARGET_UID, neeche UID:PASS)\n"
+                "<b>3) Save & Reuse:</b> <code>/save</code> mein account save karein → phir <code>/bulk TARGET_UID</code>\n"
+                "<b>4) Auto-Like:</b> <code>/autolike TARGET_UID [AUTO|IND|BD|BR]</code> set karein — bot roz saved accounts se Auto-Like bhej dega!",
                 kb_back(),
             )
 
@@ -891,8 +891,8 @@ async def handle_message(msg: dict):
                 if not accs:
                     return await send_msg(
                         chat_id,
-                        f"⚠️ <b>{reg} सर्वर का कोई अकाउंट नहीं मिला!</b>\n"
-                        f"GitHub पर <code>accounts.{reg.lower() if reg != 'AUTO' else 'ind'}.json</code> अपडेट करें या <code>/save</code> से अकाउंट जोड़ें।",
+                        f"⚠️ <b>{reg} server ka koi account nahi mila!</b>\n"
+                        f"GitHub par <code>accounts.{reg.lower() if reg != 'AUTO' else 'ind'}.json</code> update karein ya <code>/save</code> se account add karein.",
                         kb_main(owner_flag),
                     )
                 pick = accs[0]
@@ -907,10 +907,10 @@ async def handle_message(msg: dict):
                 return await send_msg(
                     chat_id,
                     f"⚡ <b>Single Like ({src}: {len(accs)} accounts)</b>\n"
-                    f"बस <b>TARGET_UID</b> भेजें (जैसे: <code>9230844760</code> या <code>9230844760 IND</code>)।\n"
-                    f"<i>(मैनुअल भेजना हो तो: <code>UID PASS TARGET_UID</code>)</i>",
+                    f"Bas <b>TARGET_UID</b> bhejein (jaise: <code>9230844760</code> ya <code>9230844760 IND</code>).\\n"
+                    f"<i>(Manual use karna ho to: <code>UID PASS TARGET_UID</code>)</i>",
                 )
-            return await send_msg(chat_id, "⚡ इस फॉर्मेट में भेजें:\n<code>GUEST_UID PASSWORD TARGET_UID</code>")
+            return await send_msg(chat_id, "⚡ Is format mein bhejein:\n<code>GUEST_UID PASSWORD TARGET_UID</code>")
 
         if cmd == "/bulk":
             if args and args[0].isdigit():
@@ -919,8 +919,8 @@ async def handle_message(msg: dict):
                 if not accs:
                     return await send_msg(
                         chat_id,
-                        f"⚠️ <b>{reg} सर्वर का कोई अकाउंट नहीं मिला!</b>\n"
-                        f"GitHub पर <code>accounts.{reg.lower() if reg != 'AUTO' else 'ind'}.json</code> अपडेट करें या <code>/save</code> से अकाउंट जोड़ें।",
+                        f"⚠️ <b>{reg} server ka koi account nahi mila!</b>\n"
+                        f"GitHub par <code>accounts.{reg.lower() if reg != 'AUTO' else 'ind'}.json</code> update karein ya <code>/save</code> se account add karein.",
                         kb_main(owner_flag),
                     )
                 return await do_bulk_like(chat_id, user_id, args[0], accs[:MAX_BULK], reg)
@@ -930,13 +930,13 @@ async def handle_message(msg: dict):
                 return await send_msg(
                     chat_id,
                     f"🔥 <b>Auto Bulk Like ({src}: {len(accs)} accounts)</b>\n"
-                    f"बस <b>TARGET_UID</b> भेजें — बॉट अपने आप <code>{src}</code> से सभी अकाउंट उठाकर लाइक भेज देगा!\n"
-                    f"<i>(जैसे: <code>9230844760</code>)</i>",
+                    f"Bas <b>TARGET_UID</b> bhejein — bot automatically <code>{src}</code> se saare accounts use karke Like bhej dega!\n"
+                    f"<i>(jaise: <code>9230844760</code>)</i>",
                 )
             await set_awaiting(user_id, "bulk_like")
             return await send_msg(
                 chat_id,
-                f"🔥 <b>Bulk Like (Max {MAX_BULK})</b>\nपहली लाइन में <b>TARGET_UID</b> और नीचे <b>UID:PASSWORD</b>:\n\n"
+                f"🔥 <b>Bulk Like (Max {MAX_BULK})</b>\nFirst line mein <b>TARGET_UID</b> aur neeche <b>UID:PASSWORD</b>:\n\n"
                 "<code>9230844760\n1234567890:PASSWORD_1\n9876543210:PASSWORD_2</code>",
             )
 
@@ -944,7 +944,7 @@ async def handle_message(msg: dict):
             await set_awaiting(user_id, "save_accs")
             return await send_msg(
                 chat_id,
-                f"💾 <b>Save Guest Accounts (Max {MAX_BULK})</b>\nहर लाइन में एक <code>UID:PASSWORD</code> भेजें:",
+                f"💾 <b>Save Guest Accounts (Max {MAX_BULK})</b>\nHar line mein ek <code>UID:PASSWORD</code> bhejein:",
             )
 
         if cmd == "/accounts":
@@ -957,30 +957,30 @@ async def handle_message(msg: dict):
             if not accs and not reg_lines:
                 return await send_msg(
                     chat_id,
-                    "📂 अभी कोई अकाउंट नहीं है।\n"
-                    "GitHub पर <code>accounts.ind.json</code>, <code>accounts.bd.json</code> आदि अपडेट करें या <code>/save</code> से जोड़ें।",
+                    "📂 Abhi koi account nahi hai.\n"
+                    "GitHub par <code>accounts.ind.json</code>, <code>accounts.bd.json</code> etc. update karein ya <code>/save</code> se add karein.",
                     kb_main(owner_flag),
                 )
-            sum_block = "\n".join(reg_lines) if reg_lines else "<i>कोई रीजन फ़ाइल नहीं मिली।</i>"
+            sum_block = "\n".join(reg_lines) if reg_lines else "<i>Koi region file nahi mili.</i>"
             return await send_msg(
                 chat_id,
                 f"📂 <b>SERVER-WISE ACCOUNTS</b>\n────────────────────────\n"
                 f"{sum_block}\n\n"
                 f"📌 Active Source: <code>{src}</code> ({len(accs)} accounts)\n"
-                f"<i>इस्तेमाल: <code>/bulk TARGET_UID IND</code> या <code>/bulk TARGET_UID BD</code></i>",
+                f"<i>Use: <code>/bulk TARGET_UID IND</code> ya <code>/bulk TARGET_UID BD</code></i>",
                 kb_accs(),
             )
 
         if cmd == "/clear":
             await clear_user_accounts(user_id)
-            return await send_msg(chat_id, "🗑 आपके सभी सेव अकाउंट हटा दिए गए।", kb_main(owner_flag))
+            return await send_msg(chat_id, "🗑 Aapke saare saved accounts delete kar diye gaye hain.", kb_main(owner_flag))
 
         if cmd == "/autolike":
             if args and args[0].isdigit():
                 reg = args[1].upper() if len(args) >= 2 else "AUTO"
                 await set_autolike(user_id, args[0], reg, True)
                 accs = await get_user_accounts(user_id)
-                note = f"✅ <b>{len(accs)}</b> सेव अकाउंट जुड़े हैं।" if accs else "⚠️ <b>ध्यान दें:</b> अभी कोई अकाउंट सेव नहीं है! पहले <code>/save</code> से अकाउंट जोड़ें।"
+                note = f"✅ <b>{len(accs)}</b> saved accounts linked hain." if accs else "⚠️ <b>Note:</b> Abhi koi account save nahi hai! Pehle <code>/save</code> se account add karein."
                 return await send_msg(chat_id, f"🤖 <b>AUTO-LIKE SET!</b>\n🎯 Target: <code>{args[0]}</code> ({reg})\n{note}", kb_autolike(True))
             return await _send_autolike_menu(chat_id, user_id)
 
@@ -988,13 +988,13 @@ async def handle_message(msg: dict):
             if args:
                 new_k = args[0].strip()
                 if len(new_k) < 4:
-                    return await send_msg(chat_id, "⚠️ API Key कम से कम 4 अक्षर की होनी चाहिए।")
+                    return await send_msg(chat_id, "⚠️ API Key kam se kam 4 characters ki honi chahiye.")
                 await set_user_api_key(user_id, new_k)
                 return await send_msg(
                     chat_id,
-                    f"✅ <b>आपकी API Key सेव हो गई!</b>\n"
+                    f"✅ <b>Aapki API Key save ho gayi!</b>\n"
                     f"🔑 Key: <code>{new_k}</code>\n\n"
-                    f"अब इस बॉट से जाने वाली सभी /like, /bulk और /autolike कॉल्स इसी Key से लगेंगी।",
+                    f"Ab is bot ki sabhi /like, /bulk aur /autolike API calls isi Key se hongi.",
                     kb_back(),
                 )
             cur_k = await get_user_api_key(user_id)
@@ -1005,9 +1005,9 @@ async def handle_message(msg: dict):
                 chat_id,
                 f"🔑 <b>SET YOUR API KEY</b>\n"
                 f"────────────────────────\n"
-                f"अभी चालू Key: <code>{shown}</code>\n\n"
-                f"नई API Key लिखकर भेजें — आपका बॉट आगे से उसी Key को हमारी API में लगाकर कॉल करेगा।\n"
-                f"<i>(डिफ़ॉल्ट पर वापस जाने के लिए /resetkey और रद्द करने के लिए /cancel भेजें)</i>",
+                f"Current API Key: <code>{shown}</code>\n\n"
+                f"New API Key type karke bhejein — ab bot hamari API ko isi Key se call karega.\n"
+                f"<i>(Default par wapas jaane ke liye /resetkey aur cancel karne ke liye /cancel bhejein)</i>",
             )
 
         if cmd == "/mykey":
@@ -1016,14 +1016,14 @@ async def handle_message(msg: dict):
             shown = cur_k if cur_k else f"{st_cur['api_key']} (Default)"
             return await send_msg(
                 chat_id,
-                f"🔑 <b>आपकी चालू API Key:</b>\n<code>{shown}</code>\n\n"
-                f"बदलने के लिए <b>🔑 Set API Key</b> बटन दबाएँ या <code>/setkey NEW_KEY</code> भेजें।",
+                f"🔑 <b>Aapki current API Key:</b>\n<code>{shown}</code>\n\n"
+                f"Change karne ke liye <b>🔑 Set API Key</b> button dabayein ya <code>/setkey NEW_KEY</code> bhejein.",
                 kb_back(),
             )
 
         if cmd == "/resetkey":
             await clear_user_api_key(user_id)
-            return await send_msg(chat_id, "✅ आपकी कस्टम API Key हटा दी गई। अब बॉट डिफ़ॉल्ट Key का इस्तेमाल करेगा।", kb_back())
+            return await send_msg(chat_id, "✅ Aapki custom API Key remove kar di gayi hai. Ab bot default Key use karega.", kb_back())
 
         if cmd == "/stats":
             st_u = await get_stats(user_id)
@@ -1058,64 +1058,64 @@ async def handle_message(msg: dict):
             reg = parts[1].upper() if len(parts) >= 2 else "AUTO"
             accs, src = await get_effective_accounts(user_id, reg)
             if not accs:
-                return await send_msg(chat_id, f"⚠️ <b>{reg}</b> का कोई अकाउंट नहीं मिला। GitHub पर <code>accounts.{reg.lower() if reg != 'AUTO' else 'ind'}.json</code> अपडेट करें।", kb_main(owner_flag))
+                return await send_msg(chat_id, f"⚠️ <b>{reg}</b> ka koi account nahi mila. GitHub par <code>accounts.{reg.lower() if reg != 'AUTO' else 'ind'}.json</code> update karein.", kb_main(owner_flag))
             pick = accs[0]
             return await do_single_like(chat_id, user_id, pick["uid"], pick["password"], parts[0], reg)
-        return await send_msg(chat_id, "⚠️ सही <code>TARGET_UID</code> भेजें।", kb_main(owner_flag))
+        return await send_msg(chat_id, "⚠️ Sahi <code>TARGET_UID</code> bhejein.", kb_main(owner_flag))
 
     if state == "single_like":
         parts = text.split()
         if len(parts) < 3 or not parts[2].isdigit():
-            return await send_msg(chat_id, "⚠️ सही फॉर्मेट:\n<code>GUEST_UID PASSWORD TARGET_UID</code>", kb_main(owner_flag))
+            return await send_msg(chat_id, "⚠️ Sahi format:\n<code>GUEST_UID PASSWORD TARGET_UID</code>", kb_main(owner_flag))
         reg = parts[3].upper() if len(parts) >= 4 else "AUTO"
         return await do_single_like(chat_id, user_id, parts[0], parts[1], parts[2], reg)
 
     if state == "bulk_like":
         lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
         if len(lines) < 2 or not lines[0].isdigit():
-            return await send_msg(chat_id, "⚠️ पहली लाइन में <b>TARGET_UID</b> और नीचे <code>UID:PASSWORD</code> भेजें।", kb_main(owner_flag))
+            return await send_msg(chat_id, "⚠️ First line mein <b>TARGET_UID</b> aur neeche <code>UID:PASSWORD</code> bhejein.", kb_main(owner_flag))
         accs = parse_accounts("\n".join(lines[1:]))
         if not accs:
-            return await send_msg(chat_id, "⚠️ कोई वैध <code>UID:PASSWORD</code> नहीं मिला।", kb_main(owner_flag))
+            return await send_msg(chat_id, "⚠️ Koi valid <code>UID:PASSWORD</code> nahi mila.", kb_main(owner_flag))
         return await do_bulk_like(chat_id, user_id, lines[0], accs, "AUTO")
 
     if state == "bulk_saved":
         parts = text.split()
         if not parts or not parts[0].isdigit():
-            return await send_msg(chat_id, "⚠️ कृपया सही नंबर वाला <code>TARGET_UID</code> भेजें।", kb_main(owner_flag))
+            return await send_msg(chat_id, "⚠️ Please valid number wala <code>TARGET_UID</code> bhejein.", kb_main(owner_flag))
         reg = parts[1].upper() if len(parts) >= 2 else "AUTO"
         accs, src = await get_effective_accounts(user_id, reg)
         if not accs:
-            return await send_msg(chat_id, f"⚠️ <b>{reg}</b> का कोई अकाउंट नहीं मिला। GitHub पर <code>accounts.{reg.lower() if reg != 'AUTO' else 'ind'}.json</code> अपडेट करें।", kb_main(owner_flag))
+            return await send_msg(chat_id, f"⚠️ <b>{reg}</b> ka koi account nahi mila. GitHub par <code>accounts.{reg.lower() if reg != 'AUTO' else 'ind'}.json</code> update karein.", kb_main(owner_flag))
         return await do_bulk_like(chat_id, user_id, parts[0], accs[:MAX_BULK], reg)
 
     if state == "save_accs":
         accs = parse_accounts(text)
         if not accs:
-            return await send_msg(chat_id, "⚠️ कोई वैध <code>UID:PASSWORD</code> नहीं मिला।", kb_main(owner_flag))
+            return await send_msg(chat_id, "⚠️ Koi valid <code>UID:PASSWORD</code> nahi mila.", kb_main(owner_flag))
         total = await save_user_accounts(user_id, accs)
-        return await send_msg(chat_id, f"💾 <b>{len(accs)} अकाउंट सेव हो गए!</b>\nकुल सेव: <code>{total}/{MAX_BULK}</code>", kb_accs())
+        return await send_msg(chat_id, f"💾 <b>{len(accs)} accounts save ho gaye!</b>\nTotal saved: <code>{total}/{MAX_BULK}</code>", kb_accs())
 
     if state == "user_set_apikey":
         if len(text) < 4:
-            return await send_msg(chat_id, "⚠️ API Key कम से कम 4 अक्षर की होनी चाहिए।", kb_main(owner_flag))
+            return await send_msg(chat_id, "⚠️ API Key kam se kam 4 characters ki honi chahiye.", kb_main(owner_flag))
         await set_user_api_key(user_id, text)
         return await send_msg(
             chat_id,
-            f"✅ <b>आपकी API Key सेव हो गई!</b>\n"
+            f"✅ <b>Aapki API Key save ho gayi!</b>\n"
             f"🔑 Key: <code>{text}</code>\n\n"
-            f"अब इस बॉट से सभी /like, /bulk और /autolike कॉल्स इसी Key से जाएँगी।",
+            f"Ab is bot ki sabhi /like, /bulk aur /autolike API calls isi Key se hongi.",
             kb_main(owner_flag),
         )
 
     if state == "al_set":
         parts = text.split()
         if not parts[0].isdigit():
-            return await send_msg(chat_id, "⚠️ कृपया सही नंबर वाला <code>TARGET_UID</code> भेजें।", kb_autolike(False))
+            return await send_msg(chat_id, "⚠️ Please valid number wala <code>TARGET_UID</code> bhejein.", kb_autolike(False))
         reg = parts[1].upper() if len(parts) >= 2 else "AUTO"
         await set_autolike(user_id, parts[0], reg, True)
         accs = await get_user_accounts(user_id)
-        note = f"✅ <b>{len(accs)}</b> सेव अकाउंट जुड़े हैं।" if accs else "⚠️ पहले <code>/save</code> से अकाउंट भी जोड़ें।"
+        note = f"✅ <b>{len(accs)}</b> saved accounts linked hain." if accs else "⚠️ Pehle <code>/save</code> se account bhi add karein."
         return await send_msg(chat_id, f"🤖 <b>AUTO-LIKE ACTIVE!</b>\n🎯 Target: <code>{parts[0]}</code> ({reg})\n{note}", kb_autolike(True))
 
     # --- Admin-only Pending Inputs ---
@@ -1124,30 +1124,30 @@ async def handle_message(msg: dict):
 
     if state == "adm_set_url":
         if not text.startswith("http"):
-            return await send_msg(chat_id, "⚠️ सही URL भेजें (https://...)", kb_adm_back())
+            return await send_msg(chat_id, "⚠️ Sahi URL bhejein (https://...)", kb_adm_back())
         await update_setting("api_url", text.rstrip("/"))
-        return await send_msg(chat_id, f"✅ API URL अपडेट हो गया:\n<code>{text.rstrip('/')}</code>", kb_adm_back())
+        return await send_msg(chat_id, f"✅ API URL update ho gaya:\\n<code>{text.rstrip('/')}</code>", kb_adm_back())
 
     if state == "adm_set_key":
         await update_setting("api_key", text)
-        return await send_msg(chat_id, f"✅ API Key अपडेट हो गई:\n<code>{text}</code>", kb_adm_back())
+        return await send_msg(chat_id, f"✅ API Key update ho gayi:\\n<code>{text}</code>", kb_adm_back())
 
     if state == "adm_set_ch":
         val = "" if text.lower() in ("off", "none", "remove") else text
         await update_setting("force_channel", val)
-        return await send_msg(chat_id, f"✅ Force Join Channel सेट: <code>{val or 'OFF'}</code>", kb_adm_back())
+        return await send_msg(chat_id, f"✅ Force Join Channel set: <code>{val or 'OFF'}</code>", kb_adm_back())
 
     if state == "adm_ban":
         if not text.isdigit():
-            return await send_msg(chat_id, "⚠️ सही numeric User ID भेजें।", kb_adm_back())
+            return await send_msg(chat_id, "⚠️ Valid numeric User ID bhejein.", kb_adm_back())
         await set_ban(int(text), True)
-        return await send_msg(chat_id, f"🚫 User <code>{text}</code> बैन कर दिया गया।", kb_adm_back())
+        return await send_msg(chat_id, f"🚫 User <code>{text}</code> ban kar diya gaya.", kb_adm_back())
 
     if state == "adm_unban":
         if not text.isdigit():
-            return await send_msg(chat_id, "⚠️ सही numeric User ID भेजें।", kb_adm_back())
+            return await send_msg(chat_id, "⚠️ Valid numeric User ID bhejein.", kb_adm_back())
         await set_ban(int(text), False)
-        return await send_msg(chat_id, f"✅ User <code>{text}</code> अनबैन कर दिया गया।", kb_adm_back())
+        return await send_msg(chat_id, f"✅ User <code>{text}</code> unban kar diya gaya.", kb_adm_back())
 
     if state == "adm_broadcast":
         users = await get_all_users()
@@ -1156,7 +1156,7 @@ async def handle_message(msg: dict):
             res = await send_msg(u["id"], f"📢 <b>ANNOUNCEMENT</b>\n────────────────────────\n{text}")
             if res:
                 sent += 1
-        return await send_msg(chat_id, f"✅ Broadcast भेजा गया: <b>{sent}/{len(users)}</b> यूज़र्स को।", kb_adm_back())
+        return await send_msg(chat_id, f"✅ Broadcast sent: <b>{sent}/{len(users)}</b> users ko.", kb_adm_back())
 
 async def _send_autolike_menu(chat_id: int, user_id: int, edit_id: Optional[int] = None):
     al = await get_autolike(user_id)
@@ -1172,8 +1172,8 @@ async def _send_autolike_menu(chat_id: int, user_id: int, edit_id: Optional[int]
     else:
         txt = (
             "🤖 <b>AUTO-LIKE SETUP</b>\n────────────────────────\n"
-            "अभी कोई Auto-Like Target सेट नहीं है।\n"
-            "सेट करने पर बॉट रोज़ आपके सेव किए गए अकाउंट से ऑटोमैटिक लाइक भेजेगा!"
+            "Abhi koi Auto-Like Target set nahi hai.\n"
+            "Set karne par bot roz aapke saved accounts se automatically Like bhejega!"
         )
     if edit_id:
         await edit_msg(chat_id, edit_id, txt, kb_autolike(bool(al)))
@@ -1226,7 +1226,7 @@ async def handle_callback(cb: dict):
             "╔══════════════════════════╗\n"
             "║  <b>⚡ FAIZAN BHAI OFC </b>  ║\n"
             "╚══════════════════════════╝\n"
-            f"🗄 <b>Storage:</b> <code>{storage_tag}</code>\n\nनीचे बटन से शुरू करें 👇",
+            f"🗄 <b>Storage:</b> <code>{storage_tag}</code>\n\nNeeche diye gaye button se start karein 👇",
             kb_main(owner_flag),
         )
 
@@ -1237,10 +1237,10 @@ async def handle_callback(cb: dict):
             return await edit_msg(
                 chat_id, message_id,
                 f"⚡ <b>Single Like ({src}: {len(accs)} accounts)</b>\n"
-                f"बस <b>TARGET_UID</b> भेजें (जैसे: <code>9230844760</code>)\n<i>(रद्द: /cancel)</i>",
+                f"Bas <b>TARGET_UID</b> bhejein (jaise: <code>9230844760</code>)\n<i>(Cancel: /cancel)</i>",
             )
         await set_awaiting(user_id, "single_like")
-        return await edit_msg(chat_id, message_id, "⚡ इस फॉर्मेट में भेजें:\n<code>GUEST_UID PASSWORD TARGET_UID</code>\n<i>(रद्द: /cancel)</i>")
+        return await edit_msg(chat_id, message_id, "⚡ Is format mein bhejein:\n<code>GUEST_UID PASSWORD TARGET_UID</code>\n<i>(Cancel: /cancel)</i>")
 
     if action == "btn_bulk":
         accs, src = await get_effective_accounts(user_id)
@@ -1249,14 +1249,14 @@ async def handle_callback(cb: dict):
             return await edit_msg(
                 chat_id, message_id,
                 f"🔥 <b>Auto Bulk Like ({src}: {len(accs)} accounts)</b>\n"
-                f"बस <b>TARGET_UID</b> भेजें — बॉट अपने आप <code>{src}</code> से सभी अकाउंट उठाकर लाइक भेज देगा!\n<i>(रद्द: /cancel)</i>",
+                f"Bas <b>TARGET_UID</b> bhejein — bot automatically <code>{src}</code> se saare accounts use karke Like bhej dega!\n<i>(Cancel: /cancel)</i>",
             )
         await set_awaiting(user_id, "bulk_like")
-        return await edit_msg(chat_id, message_id, f"🔥 <b>Bulk Like (Max {MAX_BULK})</b>\nपहली लाइन में <b>TARGET_UID</b> और नीचे <b>UID:PASSWORD</b>:\n\n<code>9230844760\n1234567890:PASSWORD_1\n9876543210:PASSWORD_2</code>")
+        return await edit_msg(chat_id, message_id, f"🔥 <b>Bulk Like (Max {MAX_BULK})</b>\nFirst line mein <b>TARGET_UID</b> aur neeche <b>UID:PASSWORD</b>:\n\n<code>9230844760\n1234567890:PASSWORD_1\n9876543210:PASSWORD_2</code>")
 
     if action == "btn_save":
         await set_awaiting(user_id, "save_accs")
-        return await edit_msg(chat_id, message_id, f"💾 हर लाइन में एक <code>UID:PASSWORD</code> भेजें (Max {MAX_BULK}):")
+        return await edit_msg(chat_id, message_id, f"💾 Har line mein ek <code>UID:PASSWORD</code> bhejein (Max {MAX_BULK}):")
 
     if action == "btn_myaccs":
         reg_sum = get_region_summary()
@@ -1265,41 +1265,41 @@ async def handle_callback(cb: dict):
             reg_lines.append(f"• <b>DEFAULT:</b> <code>{reg_sum['DEFAULT']}</code> (<code>accounts.json</code>)")
         accs, src = await get_effective_accounts(user_id)
         if not accs and not reg_lines:
-            return await edit_msg(chat_id, message_id, "📂 कोई अकाउंट नहीं है। GitHub पर <code>accounts.ind.json</code>, <code>accounts.bd.json</code> आदि अपडेट करें।", kb_main(owner_flag))
-        sum_block = "\n".join(reg_lines) if reg_lines else "<i>कोई रीजन फ़ाइल नहीं मिली।</i>"
+            return await edit_msg(chat_id, message_id, "📂 koi account nahi hai. GitHub par <code>accounts.ind.json</code>, <code>accounts.bd.json</code> etc. update karein.", kb_main(owner_flag))
+        sum_block = "\n".join(reg_lines) if reg_lines else "<i>Koi region file nahi mili.</i>"
         return await edit_msg(
             chat_id, message_id,
             f"📂 <b>SERVER-WISE ACCOUNTS</b>\n────────────────────────\n"
             f"{sum_block}\n\n"
             f"📌 Total Loaded: <code>{len(accs)}</code> ({src})\n"
-            f"<i>उदाहरण: <code>/bulk TARGET_UID IND</code> | <code>/bulk TARGET_UID BD</code></i>",
+            f"<i>Example: <code>/bulk TARGET_UID IND</code> | <code>/bulk TARGET_UID BD</code></i>",
             kb_accs(),
         )
 
     if action == "btn_bulk_saved":
         await set_awaiting(user_id, "bulk_saved")
-        return await edit_msg(chat_id, message_id, "🎯 जिस प्लेयर को लाइक भेजना है उसका <b>TARGET_UID</b> भेजें:")
+        return await edit_msg(chat_id, message_id, "🎯 Jis player ko Like bhejna hai uska <b>TARGET_UID</b> bhejein:")
 
     if action == "btn_clear_accs":
         await clear_user_accounts(user_id)
-        return await edit_msg(chat_id, message_id, "🗑 आपके सभी सेव अकाउंट हटा दिए गए।", kb_main(owner_flag))
+        return await edit_msg(chat_id, message_id, "🗑 Aapke saare saved accounts delete kar diye gaye hain.", kb_main(owner_flag))
 
     if action == "btn_autolike":
         return await _send_autolike_menu(chat_id, user_id, message_id)
 
     if action == "al_prompt":
         await set_awaiting(user_id, "al_set")
-        return await edit_msg(chat_id, message_id, "🤖 अपना Auto-Like <b>TARGET_UID</b> भेजें (ऑप्शनल रीजन साथ में: <code>9230844760 IND</code>):")
+        return await edit_msg(chat_id, message_id, "🤖 Apna Auto-Like <b>TARGET_UID</b> bhejein (optional region ke saath: <code>9230844760 IND</code>):")
 
     if action == "al_remove":
         await del_autolike(user_id)
-        return await edit_msg(chat_id, message_id, "🗑 Auto-Like हटा दिया गया।", kb_main(owner_flag))
+        return await edit_msg(chat_id, message_id, "🗑 Auto-Like remove kar diya gaya.", kb_main(owner_flag))
 
     if action == "al_run_now":
         al = await get_autolike(user_id)
         accs, _src = await get_effective_accounts(user_id, al.get("region", "AUTO") if al else None)
         if not al or not accs:
-            return await edit_msg(chat_id, message_id, "⚠️ Auto-Like चलाने के लिए Target UID और Saved Accounts दोनों ज़रूरी हैं।", kb_autolike(bool(al)))
+            return await edit_msg(chat_id, message_id, "⚠️ Auto-Like run karne ke liye Target UID aur Saved Accounts dono zaroori hain.", kb_autolike(bool(al)))
         return await do_bulk_like(chat_id, user_id, al["target"], accs, al.get("region", "AUTO"))
 
     if action == "btn_stats":
@@ -1325,19 +1325,19 @@ async def handle_callback(cb: dict):
             chat_id, message_id,
             f"🔑 <b>SET YOUR API KEY</b>\n"
             f"────────────────────────\n"
-            f"अभी चालू Key: <code>{shown}</code>\n\n"
-            f"नई API Key लिखकर भेजें — आपका बॉट आगे से उसी Key को हमारी API में लगाकर कॉल करेगा।\n"
-            f"<i>(डिफ़ॉल्ट पर वापस जाने के लिए /resetkey और रद्द: /cancel)</i>",
+            f"Current API Key: <code>{shown}</code>\n\n"
+            f"New API Key type karke bhejein — ab bot hamari API ko isi Key se call karega.\n"
+            f"<i>(Default par wapas jaane ke liye /resetkey aur Cancel: /cancel)</i>",
         )
 
     if action == "btn_help":
         return await edit_msg(
             chat_id, message_id,
-            "ℹ️ <b>कैसे इस्तेमाल करें?</b>\n────────────────────────\n"
+            "ℹ️ <b>Kaise use karein?</b>\n────────────────────────\n"
             "• <b>Single Like:</b> <code>/like UID PASS TARGET_UID</code>\n"
-            "• <b>Bulk Like:</b> <code>/bulk</code> भेजें (Max 30 अकाउंट)\n"
-            "• <b>Save Accounts:</b> <code>/save</code> → Redis में सेव\n"
-            "• <b>Auto-Like:</b> <code>/autolike TARGET_UID</code> सेट करें",
+            "• <b>Bulk Like:</b> <code>/bulk</code> bhejein (Max 30 account)\n"
+            "• <b>Save Accounts:</b> <code>/save</code> → Redis mein save\n"
+            "• <b>Auto-Like:</b> <code>/autolike TARGET_UID</code> set karein",
             kb_back(),
         )
 
@@ -1366,13 +1366,13 @@ async def handle_callback(cb: dict):
         if action == "adm_users":
             users = await get_all_users()
             if not users:
-                return await edit_msg(chat_id, message_id, "अभी कोई यूज़र नहीं है।", kb_adm_back())
+                return await edit_msg(chat_id, message_id, "Abhi koi user nahi hai.", kb_adm_back())
             lines = [f"• <code>{u['id']}</code> — {u.get('name', 'User')}" for u in users[:25]]
-            more = f"\n<i>...और {len(users) - 25} यूज़र</i>" if len(users) > 25 else ""
+            more = f"\n<i>...aur {len(users) - 25} user</i>" if len(users) > 25 else ""
             return await edit_msg(chat_id, message_id, f"👥 <b>USERS ({len(users)})</b>\n────────────────────────\n" + "\n".join(lines) + more, kb_adm_back())
 
         if action == "adm_run_autolikes":
-            await edit_msg(chat_id, message_id, "⏳ सभी यूज़र्स के Auto-Like चलाए जा रहे हैं...")
+            await edit_msg(chat_id, message_id, "⏳ Sabhi users ke Auto-Like run ho rahe hain...")
             res = await run_all_autolikes()
             return await send_msg(chat_id, f"🤖 <b>AUTO-LIKE BATCH DONE</b>\nJobs: {res['total_jobs']} | Ran: {res['executed']} | OK: {res['succeeded']}", kb_adm_back())
 
@@ -1383,17 +1383,17 @@ async def handle_callback(cb: dict):
             return await _send_admin_panel(chat_id, message_id)
 
         prompts = {
-            "adm_broadcast": ("adm_broadcast", "📢 जो मैसेज सभी यूज़र्स को भेजना है, उसे लिखकर भेजें:"),
-            "adm_set_url": ("adm_set_url", "🔗 नया API Base URL भेजें (जैसे <code>https://kr-ffi-like.vercel.app</code>):"),
-            "adm_set_key": ("adm_set_key", "🔑 नई API Key भेजें:"),
-            "adm_set_ch": ("adm_set_ch", "📣 Force Join चैनल का @username भेजें (बंद करने के लिए <code>off</code> लिखें):"),
-            "adm_ban": ("adm_ban", "🚫 जिस User ID को बैन करना है उसे भेजें:"),
-            "adm_unban": ("adm_unban", "✅ जिस User ID को अनबैन करना है उसे भेजें:"),
+            "adm_broadcast": ("adm_broadcast", "📢 Jo message sabhi users ko bhejna hai, use type karke bhejein:"),
+            "adm_set_url": ("adm_set_url", "🔗 Naya API Base URL bhejein (jaise <code>https://kr-ffi-like.vercel.app</code>):"),
+            "adm_set_key": ("adm_set_key", "🔑 New API Key bhejein:"),
+            "adm_set_ch": ("adm_set_ch", "📣 Force Join channel ka @username bhejein (band karne ke liye <code>off</code> likhein):"),
+            "adm_ban": ("adm_ban", "🚫 Jis User ID ko ban karna hai, woh bhejein:"),
+            "adm_unban": ("adm_unban", "✅ Jis User ID ko unban karna hai, woh bhejein:"),
         }
         if action in prompts:
             st_name, prompt_txt = prompts[action]
             await set_awaiting(user_id, st_name)
-            return await edit_msg(chat_id, message_id, f"{prompt_txt}\n<i>(रद्द: /cancel)</i>")
+            return await edit_msg(chat_id, message_id, f"{prompt_txt}\n<i>(Cancel: /cancel)</i>")
 
 # ============================================================
 #  FASTAPI ROUTES (Vercel Webhook + Cron Auto-Like)

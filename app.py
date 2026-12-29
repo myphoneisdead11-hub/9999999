@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse
 # ============================================================
 #  CONFIGURATION — Vercel Environment Variables me set Karein
 # ============================================================
-BOT_TOKEN    = os.getenv("BOT_TOKEN", "9006976537:AAFakNDWWY_Ebugk5KotJuoIyGK9Om9IMYA")
+BOT_TOKEN    = os.getenv("BOT_TOKEN", "9006976537:AAFLseIjQx1yxUZYqwUAl69ZPBdPanR2E8c")
 # Optional: Agar OWNER_ID yahan na dalein, to jo sabse pehle /start karega
 # woh automatically Bot ka OWNER / ADMIN ban kar Redis me save ho jayega!
 ENV_OWNER_ID = os.getenv("OWNER_ID", "8063296289").strip()
